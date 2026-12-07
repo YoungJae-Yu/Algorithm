@@ -1,11 +1,6 @@
 # 945. Snakes and Ladders
 
-| 항목 | 내용 |
-|------|------|
-| 난이도 | Medium |
-| 링크 | https://leetcode.com/problems/snakes-and-ladders/ |
-
-## 문제
+https://leetcode.com/problems/snakes-and-ladders/
 
 You are given an n x n integer matrix board where the cells are labeled from 1 to n2 in a Boustrophedon style starting from the bottom left of the board (i.e. board[n - 1][0]) and alternating direction each row.
 
@@ -54,61 +49,34 @@ Constraints:
 	board[i][j] is either -1 or in the range [1, n2].
 	The squares labeled 1 and n2 are not the starting points of any snake or ladder.
 
-## 풀이
-
 ```java
 class Solution {
     public int snakesAndLadders(int[][] board) {
         int n = board.length;
         int target = n * n;
-        
-        boolean[] visited = new boolean[target + 1];
-        java.util.Queue<Integer> queue = new java.util.LinkedList<>();
-        
-        queue.offer(1);
-        visited[1] = true;
-        int moves = 0;
-        
-        while (!queue.isEmpty()) {
-            int size = queue.size();
-            
-            for (int i = 0; i < size; i++) {
-                int curr = queue.poll();
-                
-                if (curr == target) return moves;
-                
-                for (int dice = 1; dice <= 6; dice++) {
-                    int next = curr + dice;
-                    if (next > target) break;
-                    
-                    int[] pos = getPosition(next, n);
-                    int row = pos[0], col = pos[1];
-                    
-                    if (board[row][col] != -1) {
-                        next = board[row][col];
-                    }
-                    
-                    if (!visited[next]) {
-                        visited[next] = true;
-                        queue.offer(next);
-                    }
+        int[] dist = new int[target + 1];
+        java.util.Arrays.fill(dist, -1);
+        int[] queue = new int[target + 1];
+        int head = 0, tail = 0;
+        queue[tail++] = 1;
+        dist[1] = 0;
+        while (head < tail) {
+            int cur = queue[head++];
+            if (cur == target) return dist[cur];
+            int max = Math.min(cur + 6, target);
+            for (int next = cur + 1; next <= max; next++) {
+                int idx = next - 1;
+                int r = n - 1 - idx / n;
+                int c = idx % n;
+                if (((idx / n) & 1) == 1) c = n - 1 - c;
+                int dest = board[r][c] != -1 ? board[r][c] : next;
+                if (dist[dest] == -1) {
+                    dist[dest] = dist[cur] + 1;
+                    queue[tail++] = dest;
                 }
             }
-            moves++;
         }
-        
-        return -1;
-    }
-    
-    private int[] getPosition(int num, int n) {
-        int row = (num - 1) / n;
-        int col = (num - 1) % n;
-        
-        if (row % 2 == 1) {
-            col = n - 1 - col;
-        }
-        
-        return new int[]{n - 1 - row, col};
+        return dist[target];
     }
 }
 ```
