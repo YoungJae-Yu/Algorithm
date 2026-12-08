@@ -1,11 +1,6 @@
 # 385. Mini Parser
 
-| 항목 | 내용 |
-|------|------|
-| 난이도 | Medium |
-| 링크 | https://leetcode.com/problems/mini-parser/ |
-
-## 문제
+https://leetcode.com/problems/mini-parser/
 
 Given a string s represents the serialization of a nested list, implement a parser to deserialize it and return the deserialized NestedInteger.
 
@@ -37,46 +32,40 @@ Constraints:
 	s is the serialization of valid NestedInteger.
 	All the values in the input are in the range [-106, 106].
 
-## 풀이
-
 ```java
 class Solution {
     public NestedInteger deserialize(String s) {
-        if (!s.startsWith("[")) {
+        if (s.charAt(0) != '[') {
             return new NestedInteger(Integer.parseInt(s));
         }
-
-        Deque<NestedInteger> stack = new ArrayDeque<>();
-        int start = 0;
-
-        for (int i = 0; i < s.length(); i++) {
+        java.util.ArrayDeque<NestedInteger> stack = new java.util.ArrayDeque<>();
+        NestedInteger result = null;
+        int n = s.length();
+        int i = 0;
+        while (i < n) {
             char c = s.charAt(i);
-
-            switch (c) {
-                case '[' -> {
-                    stack.push(new NestedInteger());
-                    start = i + 1;
+            if (c == '[') {
+                stack.push(new NestedInteger());
+                i++;
+            } else if (c == ']') {
+                NestedInteger done = stack.pop();
+                if (stack.isEmpty()) {
+                    result = done;
+                } else {
+                    stack.peek().add(done);
                 }
-                case ']' -> {
-                    if (i > start) {
-                        stack.peek().add(new NestedInteger(Integer.parseInt(s.substring(start, i))));
-                    }
-                    start = i + 1;
-                    if (stack.size() > 1) {
-                        NestedInteger top = stack.pop();
-                        stack.peek().add(top);
-                    }
-                }
-                case ',' -> {
-                    if (i > start && s.charAt(start) != '[') {
-                        stack.peek().add(new NestedInteger(Integer.parseInt(s.substring(start, i))));
-                    }
-                    start = i + 1;
-                }
+                i++;
+            } else if (c == ',') {
+                i++;
+            } else {
+                int j = i;
+                if (c == '-') j++;
+                while (j < n && Character.isDigit(s.charAt(j))) j++;
+                stack.peek().add(new NestedInteger(Integer.parseInt(s.substring(i, j))));
+                i = j;
             }
         }
-
-        return stack.pop();
+        return result;
     }
 }
 ```
